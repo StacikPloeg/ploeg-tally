@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js 'sha256-G5YgCfsXobi+ntKNZCRK35lOsmpNfVBnPWT0oQjR8So=' 'sha256-79VJQW7NgoDLmgLncwkqggMHEMj9Tabh98+i3jIIrVE='; style-src 'sha256-itq4fcnVRpmilvd5eo34gdHY2nxBugIMS+HDMKMZMtM='; img-src 'self' data:; connect-src https://kylkihuservvhabpyifn.supabase.co wss://kylkihuservvhabpyifn.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js 'sha256-G5YgCfsXobi+ntKNZCRK35lOsmpNfVBnPWT0oQjR8So=' 'sha256-AwSRPkKAkoqHRFVM0JvN5rkKcL0JOz2ywIHDPqMx3qE='; style-src 'sha256-px7d/hI86oKJlL/9IKC+K0mmx4D9ARSy4klH4NWVkmM='; img-src 'self' data:; connect-src https://kylkihuservvhabpyifn.supabase.co wss://kylkihuservvhabpyifn.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
@@ -101,6 +101,7 @@ button.row:disabled{opacity:.5;cursor:default}
 .btn:hover{filter:brightness(1.08)}
 .btn.pri{background:var(--fill);color:#fff}
 .btn.dng{background:none;color:var(--live)}.btn.dng:hover{background:color-mix(in srgb,var(--live) 14%,transparent)}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .btn.big{height:44px;width:100%;font-size:16px;font-weight:600;border-radius:12px}
 .btn:disabled{opacity:.5;cursor:default}
 .btns{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px}
@@ -462,7 +463,7 @@ async function viewAdminProject(pid) {
     <div class="sect">ATEM-koppeling</div>
     <div class="panel">
       ${row({ static: 1, icon: ['atem', on ? 'i-green' : 'i-gray'], title: on ? 'Verbonden' : 'Niet verbonden', sub: st ? `${esc(st.product || 'ATEM')} · laatste bericht ${agoTxt(st.updated_at)}` : 'Nog nooit iets ontvangen van PLG Studio', val: `<span class="pill ${on ? 'ok' : 'warn'}">${on ? 'Online' : 'Offline'}</span>` })}
-      ${row({ id: 'pk', icon: ['key', 'i-orange'], title: 'Projectsleutel maken', sub: 'Plak hem in PLG Studio › Instellingen › Online tally', chev: 1 })}
+      ${row({ id: 'pk', icon: ['key', 'i-orange'], title: 'Projectsleutel maken', sub: 'Koppelt PLG Studio met één klik', chev: 1 })}
     </div>
     <p class="note">Een nieuwe sleutel maakt de vorige ongeldig.</p>
     <div class="sect">Uitnodigingslink</div>
@@ -497,7 +498,9 @@ async function viewAdminProject(pid) {
     onSubmit: async () => { const { error } = await sb.from('projects').delete().eq('id', pid); if (error) throw new Error(error.message); setTimeout(() => go('#beheer')); } });
   $('#pk').onclick = () => dlg({ title: 'Nieuwe projectsleutel maken?', submit: 'Sleutel maken', body: '<p class="note">Je ziet de sleutel één keer. Plak hem in PLG Studio bij Instellingen › Online tally. Een eventuele oude sleutel werkt daarna niet meer.</p>',
     onSubmit: async () => { const r = await call('new-push-key', { project_id: pid }); setTimeout(() => dlg({ title: 'Projectsleutel', submit: '', cancel: 'Klaar',
-      body: `<div class="f"><span>Sleutel</span><div class="code">${esc(r.key)}</div></div><div class="btns"><button type="button" class="btn pri" id="kc">Kopiëren</button></div><p class="note">Zet hem niet in een chat of mail. Kwijt? Maak gewoon een nieuwe.</p>`,
+      body: `<p class="note">Op de Mac waar PLG Studio draait: klik op de blauwe knop. PLG Studio opent, vraagt om bevestiging en is daarna gekoppeld.</p>
+        <div class="btns"><a class="btn pri big lnk" href="http://localhost:8090/admin#sleutel=${encodeURIComponent(r.key)}" target="_blank" rel="noopener">In PLG Studio zetten</a></div>
+        <div class="f"><span>Of kopieer de sleutel en plak hem in PLG Studio › Instellingen › Online tally</span><div class="code">${esc(r.key)}</div></div><div class="btns"><button type="button" class="btn" id="kc">Kopiëren</button></div><p class="note">Zet hem niet in een chat of mail. Kwijt? Maak gewoon een nieuwe.</p>`,
       onOpen: d => { $('#kc', d).onclick = () => copy(r.key, 'Sleutel gekopieerd'); } })); } });
 }
 
