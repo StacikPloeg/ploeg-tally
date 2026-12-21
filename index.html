@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js 'sha256-G5YgCfsXobi+ntKNZCRK35lOsmpNfVBnPWT0oQjR8So=' 'sha256-cPjrtJD34+LQHyHvVBGLq0oM+JXdVgYcQPMujx3xWHU='; style-src 'sha256-GpC3pmzaF73XQ+f+QbTM3eEPE2CRMLvJSEtIqONK6H8='; img-src 'self' data:; connect-src https://kylkihuservvhabpyifn.supabase.co wss://kylkihuservvhabpyifn.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js 'sha256-G5YgCfsXobi+ntKNZCRK35lOsmpNfVBnPWT0oQjR8So=' 'sha256-79VJQW7NgoDLmgLncwkqggMHEMj9Tabh98+i3jIIrVE='; style-src 'sha256-itq4fcnVRpmilvd5eo34gdHY2nxBugIMS+HDMKMZMtM='; img-src 'self' data:; connect-src https://kylkihuservvhabpyifn.supabase.co wss://kylkihuservvhabpyifn.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
@@ -143,7 +143,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .cams button[aria-pressed=true] small{color:rgba(255,255,255,.85)}
 
 /* tallyscherm */
-.tv{position:fixed;inset:0;display:flex;flex-direction:column;background:#2a2626;color:#fff;transition:background .25s ease;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.tv{position:fixed;inset:0;display:flex;flex-direction:column;background:#2a2626;color:#fff;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .tv.live{background:#e0201a}.tv.pvw{background:#16a34a}.tv.stale{background:#3a3535}
 .tv .top{display:flex;align-items:center;gap:8px;padding:10px 12px}
 .tv .top .title{flex:1;text-align:center;font-size:14px;font-weight:600;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -389,7 +389,7 @@ async function viewProjects() {
 async function viewTally(pid) {
   const { data: proj } = await sb.from('projects').select('*').eq('id', pid).maybeSingle();
   if (!proj) { toast('Dit project is niet (meer) beschikbaar.'); return go('#'); }
-  let st = null, cam = parseInt(ls.get('plg-cam-' + pid) || '0', 10) || 0, lastLive = false;
+  let st = null, cam = parseInt(ls.get('plg-cam-' + pid) || '0', 10) || 0, lastLive = false, lastKey = '';
   const load = async () => { const { data } = await sb.from('tally_state').select('*').eq('project_id', pid).maybeSingle(); st = data; };
   await load();
   const name = id => { const s = (st?.sources || []).find(x => x.id === id); return s ? (s.long || s.short || 'Ingang ' + id) : 'Ingang ' + id; };
@@ -401,6 +401,9 @@ async function viewTally(pid) {
     if (live && !lastLive && navigator.vibrate) navigator.vibrate([120, 60, 120]);
     lastLive = !!live;
     const why = !st ? 'De regie heeft nog niets gestuurd' : !st.connected ? 'De regie is niet met de ATEM verbonden' : 'Geen verbinding met de regie';
+    const key = [cam, old, live, pvw, name(cam), why].join('|');
+    if (key === lastKey && $('.tv')) return; // niets veranderd: scherm laten staan (geen geknipper)
+    lastKey = key;
     app.innerHTML = `<div class="tv ${old ? 'stale' : live ? 'live' : pvw ? 'pvw' : ''}" role="main" aria-live="polite">
       <div class="top"><button class="tb" id="tb" type="button">‹ Projecten</button><span class="title">${esc(proj.name)}</span><button class="tb" id="tc" type="button">Camera</button></div>
       <div class="mid" id="tm"><div><div class="state">${old ? '—' : live ? 'LIVE' : pvw ? 'PREVIEW' : 'VRIJ'}</div><div class="cam">${esc(name(cam))}</div>
@@ -409,6 +412,7 @@ async function viewTally(pid) {
     $('#tb').onclick = back; $('#tc').onclick = pick; $('#tm').onclick = pick;
   }
   function pick() {
+    lastKey = '';
     const srcs = (st?.sources || []).filter(s => s.id > 0 && s.id < 1000);
     const list = srcs.length ? srcs : Array.from({ length: 8 }, (_, i) => ({ id: i + 1, long: 'Ingang ' + (i + 1), short: String(i + 1) }));
     shell({ title: proj.name, back: ['#', 'Projecten'], nav: '#', html: `${hero('cam', 'i-red', 'Welke camera ben jij?', esc(proj.name) + (srcs.length ? '' : ' · de regie is nog niet online, dus je ziet standaard ingangen'))}
@@ -416,11 +420,13 @@ async function viewTally(pid) {
     $$('[data-c]').forEach(b => b.onclick = () => { cam = +b.dataset.c; ls.set('plg-cam-' + pid, cam); render(); });
   }
   render();
+  REFRESH = async () => { await load(); if ($('.tv')) render(); try { if (navigator.wakeLock && !WAKE) { WAKE = await navigator.wakeLock.request('screen'); WAKE.addEventListener('release', () => { WAKE = null; }); } } catch (e) { } };
   CHAN = sb.channel('tally-' + pid).on('postgres_changes', { event: '*', schema: 'public', table: 'tally_state', filter: 'project_id=eq.' + pid }, p => { if (p.new && p.new.project_id) { st = p.new; if ($('.tv')) render(); } }).subscribe();
   const tick = setInterval(async () => { if (!location.hash.startsWith('#p/')) return clearInterval(tick); if ($('.tv')) { if (!online(st)) await load(); render(); } }, 5000);
-  try { if (navigator.wakeLock) WAKE = await navigator.wakeLock.request('screen'); } catch (e) { }
+  try { if (navigator.wakeLock) { WAKE = await navigator.wakeLock.request('screen'); WAKE.addEventListener('release', () => { WAKE = null; }); } } catch (e) { }
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && location.hash.startsWith('#p/')) route(); });
+let REFRESH = null;
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && location.hash.startsWith('#p/') && REFRESH) REFRESH(); });
 
 /* ---------- beheer: projecten ---------- */
 async function viewAdmin() {
