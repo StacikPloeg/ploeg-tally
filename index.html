@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js 'sha256-G5YgCfsXobi+ntKNZCRK35lOsmpNfVBnPWT0oQjR8So=' 'sha256-cPjrtJD34+LQHyHvVBGLq0oM+JXdVgYcQPMujx3xWHU='; style-src 'sha256-GpC3pmzaF73XQ+f+QbTM3eEPE2CRMLvJSEtIqONK6H8='; img-src 'self' data:; connect-src https://kylkihuservvhabpyifn.supabase.co wss://kylkihuservvhabpyifn.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ploeg Tally">
+<title>Ploeg Tally</title>
+<style>/* Ploeg Tally online — zelfde ontwerp als PLG Studio */
+:root{
+  --bg:#242020;--sidebar:#382321;--panel:#302a2a;--field:#514343;--hover:#3b3434;
+  --text:#f5f5f7;--text2:#a6a1a1;--text3:#9a9494;--sep:#464040;
+  --blue:#4da3ff;--fill:#0a6fe0;--live:#ff453a;--pvw:#30d158;--warn:#ff9f0a;--off:#5a5050;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;
+  --r-panel:16px;--r-ctl:8px;--r-nav:10px;--t:160ms cubic-bezier(.4,0,.2,1);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root{
+  --bg:#f5f5f7;--sidebar:#ebebed;--panel:#fff;--field:#e8e8ea;--hover:#e5e5e7;
+  --text:#1d1d1f;--text2:#6e6e73;--text3:#8a8a8f;--sep:#d8d8dc;
+  --blue:#0066cc;--fill:#0071e3;--live:#ff3b30;--pvw:#28cd41;--warn:#ff9500;--off:#d1d1d6;color-scheme:light}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:15px/1.45 var(--font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+input,select,textarea{font-size:16px}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}
+
+/* venster */
+.win{display:flex;min-height:100vh;min-height:100dvh}
+.side{width:272px;flex:none;background:var(--sidebar);border-right:1px solid var(--sep);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;height:100dvh}
+.brand{display:flex;align-items:center;gap:12px;padding:24px 20px 16px}
+.brand b{display:block;font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.brand .ico{width:36px;height:36px;border-radius:9px}
+.brand small{color:var(--text2);font-size:12px}
+.nav{flex:1;overflow:auto;padding:4px 12px 16px}
+.nav-head{font-size:12px;font-weight:600;color:var(--text2);padding:16px 8px 4px}
+.nav-item{display:flex;align-items:center;gap:8px;width:100%;height:40px;padding:0 8px;border:0;background:none;border-radius:var(--r-nav);cursor:pointer;text-align:left;font-size:15px;font-weight:500;transition:background var(--t)}
+.nav-item:hover{background:var(--hover)}
+.nav-item.on{background:var(--fill);color:#fff}
+.nav-item .lbl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me{padding:12px 20px 20px;border-top:1px solid var(--sep);font-size:13px;color:var(--text2)}
+.me b{display:block;color:var(--text);font-size:14px;font-weight:600}
+.main{flex:1;display:flex;flex-direction:column}
+.bar{height:52px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.bar .title{font-size:15px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.navbtn{min-width:36px;height:32px;border:0;background:none;border-radius:8px;display:inline-flex;align-items:center;gap:2px;padding:0 6px;cursor:pointer;color:var(--blue);font-size:15px;transition:background var(--t)}
+.navbtn:hover{background:var(--hover)}
+.navbtn svg{width:18px;height:18px}
+.content{flex:1;padding:8px 16px 48px}
+.page{max-width:680px;margin:0 auto;animation:fade .2s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (max-width:899px){.side{display:none}.content{padding:4px 16px calc(40px + env(safe-area-inset-bottom))}}
+@media (min-width:900px){.bar .navbtn.m{display:none}.content{padding:8px 40px 48px}}
+
+/* iconen */
+.ico{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff}
+.ico svg{width:17px;height:17px}
+.ico.lg{width:60px;height:60px;border-radius:14px}.ico.lg svg{width:34px;height:34px}
+.i-red{background:linear-gradient(#ff5e57,#e0342b)}.i-blue{background:linear-gradient(#2a95ff,#0a6ee0)}.i-green{background:linear-gradient(#3ad464,#22a845)}
+.i-gray{background:linear-gradient(#9a9aa0,#76767c)}.i-purple{background:linear-gradient(#b67cff,#8a4fe0)}.i-orange{background:linear-gradient(#ffad33,#f08a00)}
+
+/* inhoud */
+.hero{background:var(--panel);border-radius:18px;text-align:center;padding:24px;margin:8px 0 16px}
+.hero .ico{margin:0 auto 12px}
+.hero h1{font-size:24px;font-weight:600;margin:0 0 6px;letter-spacing:-.2px;line-height:1.2}
+.hero p{margin:0 auto;max-width:440px;font-size:13.5px;color:var(--text2)}
+.sect{font-size:15px;font-weight:600;margin:24px 4px 8px}
+.panel{background:var(--panel);border-radius:var(--r-panel);margin-bottom:12px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 16px;position:relative;border:0;background:none;text-align:left;font-size:15px}
+.row+.row::before{content:"";position:absolute;top:0;right:0;left:16px;height:1px;background:var(--sep)}
+.row.i+.row::before,.row+.row.i::before{left:56px}
+button.row{cursor:pointer;transition:background var(--t)}
+button.row:hover{background:var(--hover)}
+button.row:disabled{opacity:.5;cursor:default}
+.txt{flex:1}
+.txt b{display:block;font-weight:400;font-size:15px}
+.txt span{display:block;font-size:12.5px;color:var(--text2);margin-top:1px;overflow:hidden;text-overflow:ellipsis}
+.val{color:var(--text2);font-size:14px;text-align:right}
+.chev{color:var(--text3);width:8px;height:13px;flex:none}
+.blue{color:var(--blue)}.red{color:var(--live)}
+.pill{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--field);color:var(--text2);white-space:nowrap}
+.pill.ok{background:color-mix(in srgb,var(--pvw) 22%,transparent);color:var(--pvw)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}
+.pill.b{background:color-mix(in srgb,var(--blue) 22%,transparent);color:var(--blue)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--text3);flex:none}
+.dot.ok{background:var(--pvw)}
+.note{font-size:12.5px;color:var(--text2);margin:8px 8px 0}
+.err{color:var(--live);font-size:13.5px;margin:8px 8px 0;min-height:1em}
+.err:empty{display:none}
+.code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;color:var(--text)}
+.empty{padding:20px 16px;text-align:center;color:var(--text2);font-size:13.5px}
+
+/* bediening */
+.btn{height:32px;border-radius:var(--r-ctl);border:0;padding:0 16px;font-size:14px;font-weight:500;cursor:pointer;background:var(--field);transition:filter var(--t),background var(--t);white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}
+.btn.pri{background:var(--fill);color:#fff}
+.btn.dng{background:none;color:var(--live)}.btn.dng:hover{background:color-mix(in srgb,var(--live) 14%,transparent)}
+.btn.big{height:44px;width:100%;font-size:16px;font-weight:600;border-radius:12px}
+.btn:disabled{opacity:.5;cursor:default}
+.btns{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px}
+.toggle{width:44px;height:26px;border-radius:13px;background:var(--off);border:0;position:relative;cursor:pointer;flex:none;transition:background var(--t)}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform var(--t)}
+.toggle[aria-checked=true]{background:var(--pvw)}.toggle[aria-checked=true]::after{transform:translateX(18px)}
+.f{display:block;padding:10px 16px}
+.f+.f{border-top:1px solid var(--sep)}
+.f span{display:block;font-size:12.5px;color:var(--text2);margin-bottom:4px}
+.f input{width:100%;height:40px;border:0;border-radius:var(--r-ctl);background:var(--field);padding:0 12px;outline:0}
+.f input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 40%,transparent)}
+.seg{display:flex;background:var(--field);border-radius:10px;padding:2px;margin:0 0 12px}
+.seg button{flex:1;border:0;background:none;height:32px;border-radius:8px;font-size:14px;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--fill);color:#fff}
+
+/* losse schermen (inloggen) */
+.solo{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
+.solo .page{width:100%;max-width:420px}
+
+/* dialoog */
+dialog{border:0;padding:0;border-radius:18px;background:var(--panel);color:var(--text);width:min(440px,calc(100vw - 32px));box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dh{font-size:17px;font-weight:600;padding:20px 20px 4px}
+.db{padding:4px 4px 0}
+.db .f{padding:10px 16px}
+.db .note{margin:4px 16px 8px}
+.df{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 16px}
+.ck{display:flex;align-items:center;gap:12px;padding:8px 16px;min-height:44px}
+.ck .txt b{font-size:14.5px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:500;z-index:50;box-shadow:0 8px 30px rgba(0,0,0,.3);animation:fade .2s ease;max-width:calc(100vw - 32px)}
+
+/* camerakeuze */
+.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;padding:12px}
+.cams button{height:72px;border-radius:12px;border:0;background:var(--field);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;transition:background var(--t)}
+.cams button b{font-size:17px;font-weight:600}
+.cams button small{font-size:12px;color:var(--text2)}
+.cams button[aria-pressed=true]{background:var(--fill);color:#fff}
+.cams button[aria-pressed=true] small{color:rgba(255,255,255,.85)}
+
+/* tallyscherm */
+.tv{position:fixed;inset:0;display:flex;flex-direction:column;background:#2a2626;color:#fff;transition:background .25s ease;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.tv.live{background:#e0201a}.tv.pvw{background:#16a34a}.tv.stale{background:#3a3535}
+.tv .top{display:flex;align-items:center;gap:8px;padding:10px 12px}
+.tv .top .title{flex:1;text-align:center;font-size:14px;font-weight:600;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv .tb{height:34px;border:0;border-radius:999px;padding:0 14px;background:rgba(0,0,0,.25);color:#fff;font-size:14px;font-weight:500;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.tv .mid{flex:1;display:grid;place-items:center;text-align:center;padding:16px;cursor:pointer}
+.tv .state{font-size:clamp(56px,20vw,160px);font-weight:800;letter-spacing:-.02em;line-height:1}
+.tv .cam{font-size:clamp(20px,6vw,34px);font-weight:600;margin-top:12px;opacity:.95}
+.tv .hint{margin-top:16px;font-size:15px;opacity:.85}
+.tv .foot{text-align:center;font-size:13px;opacity:.7;padding:12px 16px 16px}
+.tv.live .state::before{content:"";display:inline-block;width:.22em;height:.22em;border-radius:50%;background:#fff;margin-right:.18em;vertical-align:.2em;animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script>window.__CFG__={"url": "https://kylkihuservvhabpyifn.supabase.co", "key": "sb_publishable_M1OkSeNbq5aESXMhwxmPHA_Q7JiMGED", "domain": "tally.victoryouth.nl", "emailDomain": "tally.ploegvisuals.nl", "appUrl": "https://tally.victoryouth.nl/"};</script>
+<script>"use strict";
+if (window.top !== window.self && !window.__DEMO__) { try { window.top.location = window.location.href; } catch (e) { document.documentElement.innerHTML = ''; throw new Error('frame'); } }
+/* Ploeg Tally online — zelfde ontwerp als PLG Studio */
+const CFG = window.__CFG__; // { url, key, domain, emailDomain, appUrl }
+const sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'plg-tally' } });
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = $('#app');
+let ME = null, CHAN = null, WAKE = null;
+const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } } };
+
+/* ---------- iconen ---------- */
+const P = {
+  cam: '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
+  link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+  lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  atem: '<rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 12h.01M10 12h.01M14 12h4"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  power: '<path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>'
+};
+const svg = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const ico = (n, c, lg) => `<span class="ico ${c}${lg ? ' lg' : ''}" aria-hidden="true">${svg(n)}</span>`;
+const CHEV = '<svg class="chev" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* rij: { id, icon:[naam,kleur], title, sub, val, chev, cls, data } */
+const row = o => {
+  const tag = o.static ? 'div' : 'button';
+  return `<${tag} class="row${o.icon ? ' i' : ''}"${o.id ? ` id="${o.id}"` : ''}${o.data || ''}${tag === 'button' ? ' type="button"' : ''}>
+    ${o.dot !== undefined ? `<span class="dot${o.dot ? ' ok' : ''}" aria-hidden="true"></span>` : ''}${o.icon ? ico(o.icon[0], o.icon[1]) : ''}
+    <span class="txt"><b class="${o.cls || ''}">${o.title}</b>${o.sub ? `<span>${o.sub}</span>` : ''}</span>${o.val || ''}${o.chev ? CHEV : ''}</${tag}>`;
+};
+const hero = (n, c, h, p) => `<div class="hero">${ico(n, c, 1)}<h1>${h}</h1>${p ? `<p>${p}</p>` : ''}</div>`;
+
+function toast(t) { $$('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2800); }
+async function call(action, body = {}) {
+  const { data, error } = await sb.functions.invoke('tally-account', { body: { action, ...body } });
+  if (error) { let m = error.message; try { const j = await error.context.json(); if (j.error) m = j.error; } catch (e) { } throw new Error(m); }
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
+const emailOf = u => `${String(u).trim().toLowerCase()}@${CFG.emailDomain}`;
+function stopChannel() { if (CHAN) { sb.removeChannel(CHAN); CHAN = null; } if (WAKE) { WAKE.release().catch(() => { }); WAKE = null; } }
+const online = s => !!(s && s.connected && Date.now() - new Date(s.updated_at).getTime() < 45000);
+const agoTxt = t => { const s = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 1000)); return s < 90 ? s + ' s geleden' : s < 5400 ? Math.round(s / 60) + ' min geleden' : Math.round(s / 3600) + ' uur geleden'; };
+const copy = (t, msg) => navigator.clipboard.writeText(t).then(() => toast(msg), () => toast('Kopiëren lukte niet. Selecteer de tekst en kopieer hem zelf.'));
+
+/* dialoog: onSubmit gooit een fout -> tonen */
+function dlg({ title, body, submit = 'Opslaan', cancel = 'Annuleren', danger = false, onSubmit, onOpen }) {
+  const d = document.createElement('dialog');
+  d.innerHTML = `<form method="dialog"><div class="dh">${esc(title)}</div><div class="db">${body}</div><p class="err" id="derr" role="alert"></p>
+    <div class="df"><button type="button" class="btn" data-x>${esc(cancel)}</button>${submit ? `<button class="btn ${danger ? 'dng' : 'pri'}" type="submit">${esc(submit)}</button>` : ''}</div></form>`;
+  document.body.appendChild(d); d.showModal();
+  const close = () => { d.close(); d.remove(); };
+  d.querySelector('[data-x]').onclick = close;
+  d.addEventListener('cancel', close);
+  d.querySelector('form').onsubmit = async e => {
+    e.preventDefault(); const b = d.querySelector('[type=submit]'); if (b) b.disabled = true;
+    try { await onSubmit?.(d); close(); } catch (er) { $('#derr', d).textContent = er.message; if (b) b.disabled = false; }
+  };
+  onOpen?.(d, close);
+  return d;
+}
+/* schakelaar */
+const sw = (on, attrs = '') => `<button type="button" class="toggle" role="switch" aria-checked="${!!on}" ${attrs}></button>`;
+function bindSwitch(el, fn) { el.onclick = async () => { const v = el.getAttribute('aria-checked') !== 'true'; el.setAttribute('aria-checked', v); el.disabled = true; try { await fn(v); } catch (e) { el.setAttribute('aria-checked', !v); toast(e.message); } el.disabled = false; }; }
+
+/* ---------- vensters ---------- */
+function solo(html) { app.innerHTML = `<div class="solo"><main class="page">${html}</main></div>`; }
+function shell({ title, back, nav, html }) {
+  const item = (h, n, c, l) => `<button class="nav-item${nav === h ? ' on' : ''}" data-go="${h}" type="button">${ico(n, c)}<span class="lbl">${l}</span></button>`;
+  app.innerHTML = `<div class="win">
+    <aside class="side" aria-label="Menu">
+      <div class="brand">${ico('cam', 'i-red')}<div><b>Ploeg Tally</b><small>Ploeg Visuals</small></div></div>
+      <nav class="nav">
+        <div class="nav-head">Tally</div>${item('#', 'cam', 'i-red', 'Mijn projecten')}
+        ${ME.is_admin ? `<div class="nav-head">Beheer</div>${item('#beheer', 'folder', 'i-blue', 'Projecten')}${item('#beheer/accounts', 'users', 'i-purple', 'Accounts')}` : ''}
+        <div class="nav-head">Account</div>${item('#wachtwoord', 'lock', 'i-gray', 'Wachtwoord')}
+        <button class="nav-item" id="lo" type="button">${ico('out', 'i-orange')}<span class="lbl">Uitloggen</span></button>
+      </nav>
+      <div class="me"><b>${esc(ME.name)}</b>@${esc(ME.username)}${ME.is_admin ? ' · beheerder' : ''}</div>
+    </aside>
+    <div class="main">
+      <header class="bar">${back ? `<button class="navbtn" id="bk" type="button" aria-label="Terug">${svg('back')}<span>${esc(back[1])}</span></button>` : ''}<div class="title">${esc(title)}</div></header>
+      <div class="content"><main class="page">${html}</main></div>
+    </div></div>`;
+  $$('[data-go]').forEach(b => b.onclick = () => { if (b.dataset.go === '#') sessionStorage.setItem('plg-chose', '1'); go(b.dataset.go); });
+  $('#lo').onclick = logout;
+  if (back) $('#bk').onclick = () => go(back[0]);
+}
+async function logout() { await sb.auth.signOut(); ME = null; sessionStorage.removeItem('plg-chose'); go('#'); }
+
+/* ---------- routering ---------- */
+function go(hash) { if (location.hash !== hash && !(hash === '#' && !location.hash)) location.hash = hash; else route(); }
+window.addEventListener('hashchange', route);
+async function route() {
+  stopChannel();
+  const inv = new URLSearchParams(location.search).get('uitnodiging');
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { ME = null; return inv ? viewInvite(inv) : viewLogin(); }
+  if (!ME || ME.id !== session.user.id) {
+    const { data: p } = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
+    if (!p || !p.active) { await sb.auth.signOut(); return viewLogin('Dit account staat uit. Vraag de beheerder.'); }
+    ME = p;
+  }
+  if (inv) return viewInvite(inv);
+  if (ME.must_change_pw) return viewChangePw(true);
+  const h = location.hash.slice(1);
+  if (h.startsWith('p/')) return viewTally(h.slice(2));
+  if (h === 'beheer' && ME.is_admin) return viewAdmin();
+  if (h.startsWith('beheer/p/') && ME.is_admin) return viewAdminProject(h.slice(9));
+  if (h === 'beheer/accounts' && ME.is_admin) return viewAccounts();
+  if (h === 'wachtwoord') return viewChangePw(false);
+  return viewProjects();
+}
+
+/* ---------- inloggen ---------- */
+function viewLogin(msg = '') {
+  solo(`${hero('cam', 'i-red', 'Ploeg Tally', 'Log in om te zien wanneer jouw camera live is.')}
+    <form id="lf" class="panel" autocomplete="on">
+      <label class="f"><span>Gebruikersnaam</span><input id="lu" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label class="f"><span>Wachtwoord</span><input id="lp" type="password" autocomplete="current-password" required></label>
+      <div class="btns"><button class="btn pri big" type="submit">Inloggen</button></div>
+    </form><p class="err" id="le" role="alert">${esc(msg)}</p>
+    <p class="note">Nog geen account? Open de uitnodigingslink die je van de regie kreeg.</p>`);
+  $('#lu').focus();
+  $('#lf').onsubmit = async e => {
+    e.preventDefault(); const b = $('#lf [type=submit]'); b.disabled = true; $('#le').textContent = '';
+    const { error } = await sb.auth.signInWithPassword({ email: emailOf($('#lu').value), password: $('#lp').value });
+    if (error) { $('#le').textContent = 'Gebruikersnaam of wachtwoord klopt niet.'; b.disabled = false; return; }
+    ME = null; route();
+  };
+}
+
+function viewChangePw(forced) {
+  const form = `<form id="pf" class="panel">
+      <input type="text" autocomplete="username" value="${esc(ME.username)}" hidden>
+      <label class="f"><span>Nieuw wachtwoord (minimaal 8 tekens)</span><input id="p1" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label class="f"><span>Herhaal wachtwoord</span><input id="p2" type="password" autocomplete="new-password" minlength="8" required></label>
+      <div class="btns"><button class="btn pri big" type="submit">Wachtwoord opslaan</button></div>
+    </form><p class="err" id="pe" role="alert"></p>`;
+  if (forced) solo(`${hero('lock', 'i-gray', 'Kies je eigen wachtwoord', 'Je bent ingelogd met een tijdelijk wachtwoord. Kies nu een wachtwoord dat alleen jij kent.')}${form}`);
+  else shell({ title: 'Wachtwoord', nav: '#wachtwoord', html: `${hero('lock', 'i-gray', 'Wachtwoord wijzigen', 'Ingelogd als ' + esc(ME.name) + ' (@' + esc(ME.username) + ')')}${form}` });
+  $('#p1').focus();
+  $('#pf').onsubmit = async e => {
+    e.preventDefault();
+    if ($('#p1').value !== $('#p2').value) return $('#pe').textContent = 'De twee wachtwoorden zijn niet gelijk.';
+    if ($('#p1').value.length < 8) return $('#pe').textContent = 'Gebruik minimaal 8 tekens.';
+    const { error } = await sb.auth.updateUser({ password: $('#p1').value });
+    if (error) return $('#pe').textContent = /same|different/i.test(error.message) ? 'Kies een ander wachtwoord dan het tijdelijke.' : 'Opslaan lukte niet: ' + error.message;
+    await call('pw-changed').catch(() => { });
+    ME.must_change_pw = false; toast('Wachtwoord opgeslagen'); go('#');
+  };
+}
+
+/* ---------- uitnodiging ---------- */
+async function viewInvite(token) {
+  solo(`${hero('link', 'i-green', 'Uitnodiging', 'Even laden…')}`);
+  let info;
+  try { info = await call('invite-info', { token }); }
+  catch (e) { solo(`${hero('link', 'i-gray', 'Uitnodiging', esc(e.message))}<button class="btn big" id="ib" type="button">Naar inloggen</button>`); $('#ib').onclick = () => { history.replaceState(null, '', location.pathname); route(); }; return; }
+  const done = () => { history.replaceState(null, '', location.pathname); ME = null; go('#'); };
+  if (ME) {
+    solo(`${hero('link', 'i-green', esc(info.project), 'Je bent uitgenodigd voor dit project. Je bent ingelogd als ' + esc(ME.name) + '.')}
+      <div class="panel"><div class="btns"><button class="btn pri big" id="ij" type="button">Toevoegen aan mijn projecten</button><button class="btn big" id="io" type="button">Met een ander account</button></div></div><p class="err" id="ie" role="alert"></p>`);
+    $('#ij').onclick = async () => { try { await call('join', { token }); toast('Toegevoegd'); done(); } catch (e) { $('#ie').textContent = e.message; } };
+    $('#io').onclick = async () => { await sb.auth.signOut(); ME = null; route(); };
+    return;
+  }
+  solo(`${hero('link', 'i-green', esc(info.project), 'Je bent uitgenodigd om de tally van dit project te volgen.')}
+    <div class="seg" role="tablist"><button role="tab" type="button" data-t="new">Nieuw account</button><button role="tab" type="button" data-t="old">Ik heb al een account</button></div>
+    <div id="ibox"></div><p class="err" id="ie" role="alert"></p>`);
+  const show = t => {
+    $$('.seg button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+    $('#ie').textContent = '';
+    $('#ibox').innerHTML = t === 'new' ? `<form id="nf" class="panel">
+      <label class="f"><span>Je naam</span><input id="nn" type="text" autocomplete="name" required maxlength="60"></label>
+      <label class="f"><span>Gebruikersnaam (om mee in te loggen)</span><input id="nu" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required pattern="[a-zA-Z0-9._\\-]{2,32}"></label>
+      <label class="f"><span>Wachtwoord (minimaal 8 tekens)</span><input id="np" type="password" autocomplete="new-password" minlength="8" required></label>
+      <div class="btns"><button class="btn pri big" type="submit">Account maken</button></div></form>`
+      : `<form id="of" class="panel">
+      <label class="f"><span>Gebruikersnaam</span><input id="ou" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label class="f"><span>Wachtwoord</span><input id="op" type="password" autocomplete="current-password" required></label>
+      <div class="btns"><button class="btn pri big" type="submit">Inloggen en toevoegen</button></div></form>`;
+    if (t === 'new') $('#nf').onsubmit = async e => {
+      e.preventDefault(); const b = $('#nf [type=submit]'); b.disabled = true; $('#ie').textContent = '';
+      try {
+        const r = await call('signup', { token, name: $('#nn').value, username: $('#nu').value, password: $('#np').value });
+        const { error } = await sb.auth.signInWithPassword({ email: r.email, password: $('#np').value });
+        if (error) throw new Error('Je account is gemaakt, maar inloggen lukte niet. Probeer het via het inlogscherm.');
+        toast('Welkom!'); done();
+      } catch (er) { $('#ie').textContent = er.message; b.disabled = false; }
+    };
+    else $('#of').onsubmit = async e => {
+      e.preventDefault(); const b = $('#of [type=submit]'); b.disabled = true; $('#ie').textContent = '';
+      const { error } = await sb.auth.signInWithPassword({ email: emailOf($('#ou').value), password: $('#op').value });
+      if (error) { $('#ie').textContent = 'Gebruikersnaam of wachtwoord klopt niet.'; b.disabled = false; return; }
+      try { await call('join', { token }); toast('Toegevoegd'); done(); } catch (er) { $('#ie').textContent = er.message; b.disabled = false; }
+    };
+  };
+  $$('.seg button').forEach(b => b.onclick = () => show(b.dataset.t));
+  show('new');
+}
+
+/* ---------- mijn projecten ---------- */
+async function viewProjects() {
+  const { data } = await sb.from('projects').select('*').eq('active', true).order('name');
+  const list = data || [];
+  if (!ME.is_admin && list.length === 1 && !sessionStorage.getItem('plg-chose')) { sessionStorage.setItem('plg-chose', '1'); return go('#p/' + list[0].id); }
+  const { data: states } = list.length ? await sb.from('tally_state').select('project_id, connected, updated_at') : { data: [] };
+  const st = id => (states || []).find(s => s.project_id === id);
+  shell({ title: 'Mijn projecten', nav: '#', html: `${hero('cam', 'i-red', 'Mijn projecten', 'Kies een productie. Daarna kies je je camera en zie je schermvullend of je live bent.')}
+    <div class="panel">${list.map(p => row({ data: ` data-p="${esc(p.id)}"`, dot: online(st(p.id)), title: esc(p.name), sub: online(st(p.id)) ? 'Regie online' : esc(p.notes || 'Regie offline'), chev: 1 })).join('')
+      || `<div class="empty">Je zit nog in geen enkel project. Open de uitnodigingslink die je van de regie kreeg.</div>`}</div>` });
+  $$('[data-p]').forEach(b => b.onclick = () => go('#p/' + b.dataset.p));
+}
+
+/* ---------- tally ---------- */
+async function viewTally(pid) {
+  const { data: proj } = await sb.from('projects').select('*').eq('id', pid).maybeSingle();
+  if (!proj) { toast('Dit project is niet (meer) beschikbaar.'); return go('#'); }
+  let st = null, cam = parseInt(ls.get('plg-cam-' + pid) || '0', 10) || 0, lastLive = false;
+  const load = async () => { const { data } = await sb.from('tally_state').select('*').eq('project_id', pid).maybeSingle(); st = data; };
+  await load();
+  const name = id => { const s = (st?.sources || []).find(x => x.id === id); return s ? (s.long || s.short || 'Ingang ' + id) : 'Ingang ' + id; };
+  const back = () => { sessionStorage.setItem('plg-chose', '1'); go('#'); };
+  function render() {
+    if (!cam) return pick();
+    const bits = st?.tally?.[String(cam)] || 0, old = !online(st);
+    const live = !old && (bits & 1), pvw = !old && !live && (bits & 2);
+    if (live && !lastLive && navigator.vibrate) navigator.vibrate([120, 60, 120]);
+    lastLive = !!live;
+    const why = !st ? 'De regie heeft nog niets gestuurd' : !st.connected ? 'De regie is niet met de ATEM verbonden' : 'Geen verbinding met de regie';
+    app.innerHTML = `<div class="tv ${old ? 'stale' : live ? 'live' : pvw ? 'pvw' : ''}" role="main" aria-live="polite">
+      <div class="top"><button class="tb" id="tb" type="button">‹ Projecten</button><span class="title">${esc(proj.name)}</span><button class="tb" id="tc" type="button">Camera</button></div>
+      <div class="mid" id="tm"><div><div class="state">${old ? '—' : live ? 'LIVE' : pvw ? 'PREVIEW' : 'VRIJ'}</div><div class="cam">${esc(name(cam))}</div>
+      ${old ? `<div class="hint">${esc(why)}</div>` : ''}</div></div>
+      <div class="foot">${old ? 'Je ziet de tally zodra de regie online is' : 'Tik op het scherm om een andere camera te kiezen'}</div></div>`;
+    $('#tb').onclick = back; $('#tc').onclick = pick; $('#tm').onclick = pick;
+  }
+  function pick() {
+    const srcs = (st?.sources || []).filter(s => s.id > 0 && s.id < 1000);
+    const list = srcs.length ? srcs : Array.from({ length: 8 }, (_, i) => ({ id: i + 1, long: 'Ingang ' + (i + 1), short: String(i + 1) }));
+    shell({ title: proj.name, back: ['#', 'Projecten'], nav: '#', html: `${hero('cam', 'i-red', 'Welke camera ben jij?', esc(proj.name) + (srcs.length ? '' : ' · de regie is nog niet online, dus je ziet standaard ingangen'))}
+      <div class="panel"><div class="cams">${list.map(s => `<button type="button" data-c="${s.id}" aria-pressed="${s.id === cam}"><b>${esc(s.short || s.id)}</b><small>${esc(s.long)}</small></button>`).join('')}</div></div>` });
+    $$('[data-c]').forEach(b => b.onclick = () => { cam = +b.dataset.c; ls.set('plg-cam-' + pid, cam); render(); });
+  }
+  render();
+  CHAN = sb.channel('tally-' + pid).on('postgres_changes', { event: '*', schema: 'public', table: 'tally_state', filter: 'project_id=eq.' + pid }, p => { if (p.new && p.new.project_id) { st = p.new; if ($('.tv')) render(); } }).subscribe();
+  const tick = setInterval(async () => { if (!location.hash.startsWith('#p/')) return clearInterval(tick); if ($('.tv')) { if (!online(st)) await load(); render(); } }, 5000);
+  try { if (navigator.wakeLock) WAKE = await navigator.wakeLock.request('screen'); } catch (e) { }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && location.hash.startsWith('#p/')) route(); });
+
+/* ---------- beheer: projecten ---------- */
+async function viewAdmin() {
+  const [{ data: projs }, { data: states }, { data: mem }] = await Promise.all([
+    sb.from('projects').select('*').order('created_at', { ascending: false }),
+    sb.from('tally_state').select('project_id, connected, updated_at'),
+    sb.from('project_members').select('project_id')]);
+  const st = id => (states || []).find(x => x.project_id === id);
+  const n = id => (mem || []).filter(m => m.project_id === id).length;
+  shell({ title: 'Projecten', nav: '#beheer', html: `${hero('folder', 'i-blue', 'Projecten', 'Per productie een project. Koppel PLG Studio met een projectsleutel en nodig mensen uit met een link.')}
+    <div class="panel">${row({ id: 'np', icon: ['plus', 'i-blue'], title: 'Nieuw project', cls: 'blue' })}</div>
+    <div class="panel">${(projs || []).map(p => row({ data: ` data-p="${esc(p.id)}"`, dot: online(st(p.id)), title: esc(p.name),
+      sub: `${online(st(p.id)) ? 'ATEM online' : 'ATEM offline'} · ${n(p.id)} ${n(p.id) === 1 ? 'lid' : 'leden'}`,
+      val: p.active ? '' : '<span class="pill">Uit</span>', chev: 1 })).join('') || '<div class="empty">Nog geen projecten. Maak er hierboven een aan.</div>'}</div>` });
+  $$('[data-p]').forEach(b => b.onclick = () => go('#beheer/p/' + b.dataset.p));
+  $('#np').onclick = () => dlg({ title: 'Nieuw project', submit: 'Aanmaken',
+    body: `<label class="f"><span>Naam</span><input id="dn" type="text" required maxlength="80" placeholder="bijv. Kerstdienst 2026"></label><label class="f"><span>Omschrijving (optioneel)</span><input id="dd" type="text" maxlength="120"></label>`,
+    onSubmit: async d => { const { data, error } = await sb.from('projects').insert({ name: $('#dn', d).value.trim(), notes: $('#dd', d).value.trim() || null }).select().single(); if (error) throw new Error(error.message); setTimeout(() => go('#beheer/p/' + data.id)); } });
+}
+
+async function viewAdminProject(pid) {
+  const [{ data: p }, { data: mem }, { data: inv }, { data: users }, { data: st }] = await Promise.all([
+    sb.from('projects').select('*').eq('id', pid).maybeSingle(),
+    sb.from('project_members').select('user_id').eq('project_id', pid),
+    sb.from('invites').select('*').eq('project_id', pid).eq('active', true).maybeSingle(),
+    sb.from('profiles').select('id, username, name, active, is_admin').order('name'),
+    sb.from('tally_state').select('*').eq('project_id', pid).maybeSingle()]);
+  if (!p) return go('#beheer');
+  const memIds = new Set((mem || []).map(m => m.user_id));
+  const link = inv ? `${CFG.appUrl}?uitnodiging=${inv.token}` : '';
+  const on = online(st);
+  shell({ title: p.name, back: ['#beheer', 'Projecten'], nav: '#beheer', html: `${hero('folder', 'i-blue', esc(p.name), esc(p.notes || 'Project'))}
+    <div class="sect">ATEM-koppeling</div>
+    <div class="panel">
+      ${row({ static: 1, icon: ['atem', on ? 'i-green' : 'i-gray'], title: on ? 'Verbonden' : 'Niet verbonden', sub: st ? `${esc(st.product || 'ATEM')} · laatste bericht ${agoTxt(st.updated_at)}` : 'Nog nooit iets ontvangen van PLG Studio', val: `<span class="pill ${on ? 'ok' : 'warn'}">${on ? 'Online' : 'Offline'}</span>` })}
+      ${row({ id: 'pk', icon: ['key', 'i-orange'], title: 'Projectsleutel maken', sub: 'Plak hem in PLG Studio › Instellingen › Online tally', chev: 1 })}
+    </div>
+    <p class="note">Een nieuwe sleutel maakt de vorige ongeldig.</p>
+    <div class="sect">Uitnodigingslink</div>
+    <div class="panel">
+      ${inv ? `${row({ static: 1, icon: ['link', 'i-green'], title: '<span class="code">' + esc(link) + '</span>' })}
+        <div class="btns"><button class="btn pri" id="ic" type="button">Link kopiëren</button><button class="btn" id="in" type="button">Nieuwe link</button><button class="btn dng" id="is" type="button">Link uitzetten</button></div>`
+        : `${row({ id: 'in', icon: ['link', 'i-gray'], title: 'Link maken', cls: 'blue', sub: 'Er is nu geen actieve link' })}`}
+    </div>
+    <p class="note">Wie zich via deze link aanmeldt, zit meteen in dit project. Maak je een nieuwe link, dan werkt de oude niet meer.</p>
+    <div class="sect">Leden · ${memIds.size}</div>
+    <div class="panel">${(users || []).map(u => row({ static: 1, icon: ['user', u.is_admin ? 'i-purple' : 'i-gray'], title: esc(u.name), sub: '@' + esc(u.username) + (u.active ? '' : ' · account staat uit'), val: sw(memIds.has(u.id), `data-u="${esc(u.id)}" aria-label="${esc(u.name)} in dit project"`) })).join('') || '<div class="empty">Nog geen accounts</div>'}</div>
+    <div class="sect">Project</div>
+    <div class="panel">
+      ${row({ static: 1, icon: ['power', 'i-green'], title: 'Project actief', sub: 'Uit = leden zien dit project niet meer', val: sw(p.active, 'id="pa" aria-label="Project actief"') })}
+      ${row({ id: 'pr', icon: ['edit', 'i-blue'], title: 'Naam en omschrijving wijzigen', chev: 1 })}
+      ${row({ id: 'po', icon: ['cam', 'i-red'], title: 'Tally openen', chev: 1 })}
+      ${row({ id: 'pd', icon: ['trash', 'i-red'], title: 'Project verwijderen', cls: 'red' })}
+    </div>` });
+  const reload = () => viewAdminProject(pid);
+  $('#po').onclick = () => go('#p/' + pid);
+  if ($('#ic')) $('#ic').onclick = () => copy(link, 'Link gekopieerd');
+  $('#in').onclick = async () => { try { await call('new-invite', { project_id: pid }); toast('Nieuwe link gemaakt'); reload(); } catch (e) { toast(e.message); } };
+  if ($('#is')) $('#is').onclick = () => dlg({ title: 'Link uitzetten?', submit: 'Uitzetten', danger: true, body: '<p class="note">Niemand kan zich daarna nog via deze link aanmelden. Wie al lid is, blijft lid.</p>', onSubmit: async () => { await call('stop-invite', { project_id: pid }); toast('Link uitgezet'); setTimeout(reload); } });
+  $$('[data-u]').forEach(el => bindSwitch(el, async v => {
+    const r = v ? await sb.from('project_members').insert({ project_id: pid, user_id: el.dataset.u }) : await sb.from('project_members').delete().eq('project_id', pid).eq('user_id', el.dataset.u);
+    if (r.error) throw new Error(r.error.message); toast(v ? 'Toegevoegd aan project' : 'Uit project gehaald');
+  }));
+  bindSwitch($('#pa'), async v => { const { error } = await sb.from('projects').update({ active: v }).eq('id', pid); if (error) throw new Error(error.message); toast(v ? 'Project staat aan' : 'Project staat uit'); });
+  $('#pr').onclick = () => dlg({ title: 'Project wijzigen', body: `<label class="f"><span>Naam</span><input id="dn" type="text" required maxlength="80" value="${esc(p.name)}"></label><label class="f"><span>Omschrijving</span><input id="dd" type="text" maxlength="120" value="${esc(p.notes || '')}"></label>`,
+    onSubmit: async d => { const { error } = await sb.from('projects').update({ name: $('#dn', d).value.trim(), notes: $('#dd', d).value.trim() || null }).eq('id', pid); if (error) throw new Error(error.message); setTimeout(reload); } });
+  $('#pd').onclick = () => dlg({ title: 'Project verwijderen?', submit: 'Verwijderen', danger: true, body: `<p class="note">“${esc(p.name)}” verdwijnt voor alle leden, samen met de link en de sleutel. De accounts blijven bestaan. Dit kun je niet ongedaan maken.</p>`,
+    onSubmit: async () => { const { error } = await sb.from('projects').delete().eq('id', pid); if (error) throw new Error(error.message); setTimeout(() => go('#beheer')); } });
+  $('#pk').onclick = () => dlg({ title: 'Nieuwe projectsleutel maken?', submit: 'Sleutel maken', body: '<p class="note">Je ziet de sleutel één keer. Plak hem in PLG Studio bij Instellingen › Online tally. Een eventuele oude sleutel werkt daarna niet meer.</p>',
+    onSubmit: async () => { const r = await call('new-push-key', { project_id: pid }); setTimeout(() => dlg({ title: 'Projectsleutel', submit: '', cancel: 'Klaar',
+      body: `<div class="f"><span>Sleutel</span><div class="code">${esc(r.key)}</div></div><div class="btns"><button type="button" class="btn pri" id="kc">Kopiëren</button></div><p class="note">Zet hem niet in een chat of mail. Kwijt? Maak gewoon een nieuwe.</p>`,
+      onOpen: d => { $('#kc', d).onclick = () => copy(r.key, 'Sleutel gekopieerd'); } })); } });
+}
+
+/* ---------- beheer: accounts ---------- */
+async function viewAccounts() {
+  const [{ data: users }, { data: projs }] = await Promise.all([sb.from('profiles').select('*').order('name'), sb.from('projects').select('id, name').order('name')]);
+  shell({ title: 'Accounts', nav: '#beheer/accounts', html: `${hero('users', 'i-purple', 'Accounts', 'Iedereen logt in met een gebruikersnaam. Nieuwe accounts kiezen bij de eerste keer inloggen zelf een wachtwoord.')}
+    <div class="panel">${row({ id: 'na', icon: ['plus', 'i-blue'], title: 'Nieuw account', cls: 'blue' })}</div>
+    <div class="panel">${(users || []).map(u => row({ data: ` data-u="${esc(u.id)}"`, icon: ['user', u.is_admin ? 'i-purple' : u.active ? 'i-gray' : 'i-gray'], title: esc(u.name),
+      sub: '@' + esc(u.username) + (u.must_change_pw ? ' · tijdelijk wachtwoord' : ''),
+      val: (u.is_admin ? '<span class="pill b">Beheer</span>' : '') + (u.active ? '' : '<span class="pill">Uit</span>'), chev: 1 })).join('')}</div>` });
+  const reload = () => viewAccounts();
+  $('#na').onclick = () => dlg({ title: 'Nieuw account', submit: 'Aanmaken',
+    body: `<label class="f"><span>Naam</span><input id="an" type="text" required maxlength="60"></label>
+      <label class="f"><span>Gebruikersnaam</span><input id="au" type="text" required autocapitalize="none" spellcheck="false" pattern="[a-zA-Z0-9._\\-]{2,32}"></label>
+      <label class="f"><span>Tijdelijk wachtwoord (minimaal 8 tekens)</span><input id="ap" type="text" required minlength="8" autocomplete="off"></label>
+      ${(projs || []).length ? '<div class="f"><span>Projecten</span></div>' : ''}${(projs || []).map(p => `<div class="ck"><span class="txt"><b>${esc(p.name)}</b></span>${sw(false, `data-pj="${esc(p.id)}" aria-label="${esc(p.name)}"`)}</div>`).join('')}
+      <div class="ck"><span class="txt"><b>Beheerder</b><span>Mag projecten en accounts beheren</span></span>${sw(false, 'id="aa" aria-label="Beheerder"')}</div>`,
+    onOpen: d => $$('.toggle', d).forEach(t => t.onclick = () => t.setAttribute('aria-checked', t.getAttribute('aria-checked') !== 'true')),
+    onSubmit: async d => { await call('create-user', { name: $('#an', d).value, username: $('#au', d).value, password: $('#ap', d).value, is_admin: $('#aa', d).getAttribute('aria-checked') === 'true', projects: $$('[data-pj][aria-checked=true]', d).map(c => c.dataset.pj) }); toast('Account gemaakt. Bij de eerste keer inloggen kiest diegene een eigen wachtwoord.'); setTimeout(reload); } });
+  $$('[data-u]').forEach(b => b.onclick = () => {
+    const u = users.find(x => x.id === b.dataset.u), self = u.id === ME.id;
+    dlg({ title: u.name, submit: 'Opslaan',
+      body: `<label class="f"><span>Naam</span><input id="en" type="text" required maxlength="60" value="${esc(u.name)}"></label>
+        <label class="f"><span>Gebruikersnaam</span><input id="eu" type="text" required autocapitalize="none" spellcheck="false" value="${esc(u.username)}"></label>
+        ${self ? '' : `<div class="ck"><span class="txt"><b>Account actief</b></span>${sw(u.active, 'id="ea" aria-label="Account actief"')}</div><div class="ck"><span class="txt"><b>Beheerder</b></span>${sw(u.is_admin, 'id="eb" aria-label="Beheerder"')}</div>`}
+        <div class="btns"><button type="button" class="btn" id="ep">Nieuw tijdelijk wachtwoord</button>${self ? '' : '<button type="button" class="btn dng" id="ed">Verwijderen</button>'}</div>`,
+      onOpen: (d, close) => {
+        $$('.toggle', d).forEach(t => t.onclick = () => t.setAttribute('aria-checked', t.getAttribute('aria-checked') !== 'true'));
+        $('#ep', d).onclick = () => { close(); dlg({ title: 'Nieuw tijdelijk wachtwoord', submit: 'Instellen', body: `<label class="f"><span>Wachtwoord voor ${esc(u.name)} (minimaal 8 tekens)</span><input id="np" type="text" required minlength="8" autocomplete="off"></label>${self ? '' : '<p class="note">Bij de volgende keer inloggen kiest diegene een eigen wachtwoord.</p>'}`,
+          onSubmit: async dd => { await call('set-password', { id: u.id, password: $('#np', dd).value }); toast('Wachtwoord ingesteld'); setTimeout(reload); } }); };
+        const del = $('#ed', d); if (del) del.onclick = () => { close(); dlg({ title: `${u.name} verwijderen?`, submit: 'Verwijderen', danger: true, body: '<p class="note">Het account en alle projectkoppelingen verdwijnen. Dit kun je niet ongedaan maken.</p>',
+          onSubmit: async () => { await call('delete-user', { id: u.id }); toast('Verwijderd'); setTimeout(reload); } }); };
+      },
+      onSubmit: async dd => { const body = { id: u.id, name: $('#en', dd).value }; if ($('#eu', dd).value.trim().toLowerCase() !== u.username) body.username = $('#eu', dd).value; if (!self) { body.active = $('#ea', dd).getAttribute('aria-checked') === 'true'; body.is_admin = $('#eb', dd).getAttribute('aria-checked') === 'true'; } await call('update-user', body); toast('Opgeslagen'); setTimeout(reload); } });
+  });
+}
+
+sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') ME = null; });
+route();
+</script>
+</body>
+</html>
